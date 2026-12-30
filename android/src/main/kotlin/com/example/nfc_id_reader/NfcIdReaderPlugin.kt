@@ -257,7 +257,8 @@ class NfcIdReaderPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, NfcAd
                     resultCallback = null
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Passport read error: ${e.message}")
+                // The message can hold the document key: type only.
+                Log.e(TAG, "Passport read error: ${e.javaClass.simpleName}")
                 withContext(Dispatchers.Main) {
                     nfcScanDialog?.updateState(NfcScanDialog.State.ERROR, e.message)
                     nfcScanDialog?.dismiss()

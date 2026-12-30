@@ -15,15 +15,11 @@ class PassportScanner {
     ) {
         self.passportReader = PassportReader()
         
-        // Log levels
-        Log.logLevel = .debug
-        Log.storeLogs = true
+        // Lower levels print chip data and keys; never store any of it.
+        Log.logLevel = .error
+        Log.storeLogs = false
         
         if let docNum = docNumber, let dob = birthDate, let doe = expiryDate {
-            print("NFC Scanner: Starting scan with MRZ details")
-            if let canValue = can, !canValue.isEmpty {
-                print("NFC Scanner: CAN provided (\(canValue)) but PACE/CAN is not directly supported by this library version. Proceeding with MRZ.")
-            }
             
             let mrzKey = Util.getMRZKey(
                 passportNumber: docNum,
@@ -55,18 +51,15 @@ class PassportScanner {
                 errorMsg = "NFC Connection lost. Please hold the card steady against the top-back of your phone."
             }
             
-            print("NFC Scanner: Scan failed with error: \(errorMsg)")
             completion(.failure(NSError(domain: "PassportScanner", code: -1, userInfo: [NSLocalizedDescriptionKey: errorMsg])))
             return
         }
         
         guard let passport = passport else {
-            print("NFC Scanner: Scan completed but no passport data found")
             completion(.failure(NSError(domain: "PassportScanner", code: -1, userInfo: [NSLocalizedDescriptionKey: "No passport data found"])))
             return
         }
         
-        print("NFC Scanner: Scan successful for \(passport.firstName) \(passport.lastName)")
         var result: [String: Any] = [:]
         
         // DG1
@@ -103,17 +96,8 @@ class Util {
         // If we have 12 digits, we'll try to use them all, but it might not be standard BAC.
         let mrzKey = "\(docNum)\(docNumChecksum)\(dob)\(dobChecksum)\(doe)\(doeChecksum)"
         
-        if docNum.count == 12 {
-            print("NFC Scanner: WARNING - Using 12-digit National ID. If authentication fails, please use the 9-character 'Access Number' instead.")
-        }
         
-        print("NFC Scanner: Generated MRZ Key (length \(mrzKey.count)): \(maskString(docNum))\(docNumChecksum)...")
         return mrzKey
-    }
-    
-    private static func maskString(_ s: String) -> String {
-        if s.count <= 3 { return s }
-        return String(s.prefix(3)) + String(repeating: "*", count: s.count - 3)
     }
     
     private static func pad(_ string: String, toLength length: Int) -> String {

@@ -50,7 +50,7 @@ class PassportReader(private val tag: Tag) {
                             paceSucceeded = true
                             break
                         } catch (e: Exception) {
-                            System.err.println("PACE CAN failed: ${e.message}")
+                            // Not logged: the message can hold the document key.
                         }
                     }
                     
@@ -60,10 +60,9 @@ class PassportReader(private val tag: Tag) {
                                 val bacKey = BACKey(variation, dob, expiry)
                                 service.doPACE(PACEKeySpec.createMRZKey(bacKey), info.objectIdentifier, PACEInfo.toParameterSpec(info.parameterId), info.parameterId)
                                 paceSucceeded = true
-                                System.out.println("PACE MRZ succeeded with variation: $variation")
                                 break // Break variation loop
                             } catch (e: Exception) {
-                                System.err.println("PACE MRZ variation $variation failed: ${e.message}")
+                                // Not logged: the message can hold the document key.
                             }
                         }
                         if (paceSucceeded) break // Break securityInfos loop
@@ -71,7 +70,7 @@ class PassportReader(private val tag: Tag) {
                 }
             }
         } catch (e: Exception) {
-            System.err.println("CardAccessFile reading failed: ${e.message}")
+            // Not logged: the message can hold the document key.
         }
 
         if (!paceSucceeded && dob != null && expiry != null) {
@@ -80,10 +79,9 @@ class PassportReader(private val tag: Tag) {
                     val bacKey = BACKey(variation, dob, expiry)
                     service.doBAC(bacKey)
                     paceSucceeded = true // Reusing boolean just as an auth success flag
-                    System.out.println("BAC succeeded with variation: $variation")
                     break // Authentication succeeded, break variation loop
                 } catch (bacException: Exception) {
-                    System.err.println("BAC variation $variation failed: ${bacException.message}")
+                    // Not logged: the message can hold the document key.
                 }
             }
         }
@@ -95,7 +93,7 @@ class PassportReader(private val tag: Tag) {
         try {
             service.sendSelectApplet(paceSucceeded)
         } catch (e: Exception) {
-            System.err.println("Failed to select MRTD applet: ${e.message}")
+            // Not logged: the message can hold the document key.
         }
 
         // Read DG1
@@ -113,7 +111,7 @@ class PassportReader(private val tag: Tag) {
             result["expiryDate"] = mrzInfo.dateOfExpiry
             result["issuingState"] = mrzInfo.issuingState
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Not logged: it can hold chip data.
         }
 
         // Read DG11 (For Localized Names like Arabic Full Name)
@@ -159,7 +157,7 @@ class PassportReader(private val tag: Tag) {
                 // ignore
             }
         } catch (e: Exception) {
-            System.err.println("DG11 not found or parsing failed: ${e.message}")
+            // Not logged: the message can hold the document key.
         }
 
         // Try reading DG13 (Optional details, usually local country specific, e.g., Religion, Blood Type)
@@ -193,7 +191,7 @@ class PassportReader(private val tag: Tag) {
                 }
             }
         } catch (e: Exception) {
-            System.err.println("DG13 not found or parsing failed: ${e.message}")
+            // Not logged: the message can hold the document key.
         }
 
         // Read DG2
@@ -212,7 +210,7 @@ class PassportReader(private val tag: Tag) {
                 result["faceImage"] = imageBytes
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Not logged: it can hold chip data.
         }
 
         return result
