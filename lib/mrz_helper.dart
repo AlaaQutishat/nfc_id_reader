@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 class MrzHelper {
@@ -28,10 +27,6 @@ class MrzHelper {
         .where((l) => l.length > 10)
         .toList();
 
-    debugPrint('[MRZ-DEBUG] Normalised lines (${lines.length}):');
-    for (final l in lines) {
-      debugPrint('[MRZ-DEBUG]  "$l"');
-    }
 
     // ─── 3. Find the line that contains DOB + sex + expiry ───────────────────
     // TD1 line 2 pattern: 6 digits + check + M/F/< + 6 digits + check + ...
@@ -48,15 +43,11 @@ class MrzHelper {
         dob = match.group(1);
         expiry = match.group(2);
         dateLine = line;
-        debugPrint(
-          '[MRZ-DEBUG] Date line matched: "$line"  dob=$dob expiry=$expiry',
-        );
         break;
       }
     }
 
     if (dob == null || expiry == null) {
-      debugPrint('[MRZ-DEBUG] Could not find date line — extraction failed.');
       return null;
     }
 
@@ -77,7 +68,6 @@ class MrzHelper {
             final match = RegExp(r'[A-Z0-9]{6,9}').firstMatch(after);
             if (match != null) {
               docNum = match.group(0);
-              debugPrint('[MRZ-DEBUG] Doc number via IRQ strategy: $docNum');
               break;
             }
           }
@@ -97,7 +87,6 @@ class MrzHelper {
           final candidate = match.group(1)!.replaceAll('<', '');
           if (candidate.length >= 6) {
             docNum = candidate;
-            debugPrint('[MRZ-DEBUG] Doc number via prefix strategy: $docNum');
             break;
           }
           docNum = null;
@@ -116,7 +105,6 @@ class MrzHelper {
         final match = RegExp(r'[A-Z0-9]{6,9}').firstMatch(cleaned);
         if (match != null) {
           docNum = match.group(0)!;
-          debugPrint('[MRZ-DEBUG] Doc number via << strategy: $docNum');
           break;
         }
       }
@@ -136,9 +124,6 @@ class MrzHelper {
           final match = RegExp(r'[A-Z0-9]{6,9}').firstMatch(cleaned);
           if (match != null) {
             docNum = match.group(0)!;
-            debugPrint(
-              '[MRZ-DEBUG] Doc number via last-resort strategy: $docNum',
-            );
             break;
           }
         }
@@ -146,15 +131,9 @@ class MrzHelper {
     }
 
     if (docNum == null) {
-      debugPrint(
-        '[MRZ-DEBUG] Could not find document number — extraction failed.',
-      );
       return null;
     }
 
-    debugPrint(
-      '[MRZ-DEBUG] Final result: docNum=$docNum dob=$dob expiry=$expiry',
-    );
     return {'docNumber': docNum, 'dob': dob, 'expiry': expiry};
   }
 
